@@ -138,21 +138,15 @@
 
 - name: Add volume for ACME
   ansible.builtin.set_fact:
-    traefik_cert_volumes:
-      - "{{ docker_traefik_path }}/data/acme.json:/acme.json:rw"
+    traefik_volumes: "{{ traefik_volumes + [docker_traefik_path + '/data/acme.json:/acme.json:rw'] }}"
   when: docker_traefik_enable_acme | bool
 
+# stored certs and ACME can be combined, stored certs are served from the default store
 - name: Add volumes for local certs
   ansible.builtin.set_fact:
-    traefik_cert_volumes:
-      - "{{ docker_traefik_certs_crt_file }}:/cert/cert.crt:ro"
-      - "{{ docker_traefik_certs_key_file }}:/cert/cert.key:ro"
-  when: docker_traefik_https_enabled | bool and docker_traefik_enable_stored_certs | bool and not docker_traefik_enable_acme | bool
-
-- name: Append cert volumes
-  ansible.builtin.set_fact:
-    traefik_volumes: "{{ traefik_volumes + traefik_cert_volumes }}"
-  when: traefik_cert_volumes is defined
+    traefik_volumes: "{{ traefik_volumes + [docker_traefik_certs_crt_file + ':/cert/cert.crt:ro',
+      docker_traefik_certs_key_file + ':/cert/cert.key:ro'] }}"
+  when: docker_traefik_https_enabled | bool and docker_traefik_enable_stored_certs | bool
 
 # Labels
 - name: Create traefik labels (https)

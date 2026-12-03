@@ -88,6 +88,27 @@ Depending on what loadout you wanna achieve:
         - ansible_role_docker_stack
 ```
 
+`docker_traefik_enable_acme` and `docker_traefik_enable_stored_certs` can be combined:
+ACME certificates are requested via the cert resolver, the stored certificate is
+served from the default store for all matching domains.
+
+```yaml
+    - name: Install traefik with ACME and stored certificates on Docker host
+    - hosts: docker
+      become: true
+      vars:
+        docker_install_traefik: true
+        docker_traefik_https_enabled: true
+        docker_traefik_enable_acme: true
+        docker_traefik_dns_challenge: true
+        docker_traefik_wildcard_list: ["example.com"]
+        docker_traefik_enable_stored_certs: true
+        docker_traefik_certs_crt_file: /etc/ssl/other-domain/fullchain.pem
+        docker_traefik_certs_key_file: /etc/ssl/other-domain/privkey.pem
+      roles:
+        - ansible_role_docker_stack
+```
+
 ```yaml
     - name: Install watchtower on docker
     - hosts: all
